@@ -1936,15 +1936,31 @@ function FAQ({ t }: { t: Translations["faq"] }) {
   );
 }
 
-const SOCIAL_LINKS: Array<{ label: string; href: string }> = [
-  { label: "Donanım Arşivi Forum", href: "https://forum.donanimarsivi.com/uyeler/youraiyourcode.251085/" },
-  { label: "X", href: "https://x.com/youraiyourcode" },
-  { label: "dev.to", href: "https://dev.to/youraiyourcode" },
-  { label: "Hacker News", href: "https://news.ycombinator.com/user?id=youraiyourcode" },
-  { label: "DonanımHaber", href: "https://forum.donanimhaber.com/" },
-  { label: "GitHub", href: "https://github.com/LinuxPengueni1901" },
-  { label: "Lichess", href: "https://lichess.org/@/youraiyourcode" },
-  { label: "Chess.com", href: "https://www.chess.com/member/tahachess1901" },
+const SOCIAL_LINKS: Array<{ label: string; href: string; domain: string }> = [
+  {
+    label: "Donanım Arşivi Forum",
+    href: "https://forum.donanimarsivi.com/uyeler/youraiyourcode.251085/",
+    domain: "forum.donanimarsivi.com",
+  },
+  { label: "X", href: "https://x.com/youraiyourcode", domain: "x.com" },
+  { label: "dev.to", href: "https://dev.to/youraiyourcode", domain: "dev.to" },
+  {
+    label: "Hacker News",
+    href: "https://news.ycombinator.com/user?id=youraiyourcode",
+    domain: "news.ycombinator.com",
+  },
+  {
+    label: "DonanımHaber",
+    href: "https://forum.donanimhaber.com/",
+    domain: "forum.donanimhaber.com",
+  },
+  { label: "GitHub", href: "https://github.com/LinuxPengueni1901", domain: "github.com" },
+  { label: "Lichess", href: "https://lichess.org/@/youraiyourcode", domain: "lichess.org" },
+  {
+    label: "Chess.com",
+    href: "https://www.chess.com/member/tahachess1901",
+    domain: "www.chess.com",
+  },
 ];
 
 function Footer({
@@ -1997,9 +2013,16 @@ function Footer({
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
             >
-              <Globe className="h-3 w-3 text-[#00F0FF]" aria-hidden="true" />
+              <img
+                src={`https://www.google.com/s2/favicons?domain=${item.domain}&sz=32`}
+                alt=""
+                width={16}
+                height={16}
+                loading="lazy"
+                className="h-4 w-4 rounded-sm object-contain"
+              />
               {item.label}
             </a>
           ))}

@@ -1243,9 +1243,6 @@ function MemberProfileAndCertificate({
           {/* Live Certificate Preview */}
           <article className="relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-[#00F0FF]/40 bg-gradient-to-br from-[#121a2e] via-[#0c1222] to-[#1a1030] p-6 shadow-[0_0_40px_rgba(112,0,255,0.28)] sm:p-12">
             <div className="pointer-events-none absolute inset-3 rounded-[1.5rem] border border-white/10" />
-            <p className="pointer-events-none absolute -right-2 -bottom-6 font-mono text-7xl font-bold text-white/5 sm:text-8xl">
-              SYZK
-            </p>
             <div className="relative">
               <div className="flex items-center justify-between gap-3">
                 <Award className="h-8 w-8 text-[#00F0FF]" aria-hidden="true" />

@@ -2002,28 +2002,29 @@ function Footer({
           </button>
         </div>
       </div>
-      <div className="mx-auto max-w-6xl border-t border-white/10 px-4 py-6 sm:px-6">
-        <p className="mb-3 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+      <div className="mx-auto max-w-6xl border-t border-white/10 px-4 py-8 sm:px-6">
+        <p className="mb-4 flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.2em] text-[#00F0FF] uppercase">
+          <Globe className="h-4 w-4" aria-hidden="true" />
           {t.socialsTitle}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:gap-3">
           {SOCIAL_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
+              className="inline-flex items-center gap-2.5 rounded-2xl border border-[#00F0FF]/25 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[#00F0FF]/75 hover:bg-[#00F0FF]/10 hover:text-[#00F0FF] hover:shadow-[0_0_20px_rgba(0,240,255,0.25)]"
             >
               <img
-                src={`https://www.google.com/s2/favicons?domain=${item.domain}&sz=32`}
+                src={`https://www.google.com/s2/favicons?domain=${item.domain}&sz=64`}
                 alt=""
-                width={16}
-                height={16}
+                width={20}
+                height={20}
                 loading="lazy"
-                className="h-4 w-4 rounded-sm object-contain"
+                className="h-5 w-5 shrink-0 rounded-md bg-white/10 p-0.5 object-contain"
               />
-              {item.label}
+              <span className="truncate">{item.label}</span>
             </a>
           ))}
         </div>

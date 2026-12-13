@@ -92,6 +92,27 @@ export interface Translations {
       description: string;
     }>;
   };
+  leaderboard: {
+    eyebrow: string;
+    title: string;
+    text: string;
+    refresh: string;
+    empty: string;
+    rankCol: string;
+    participantCol: string;
+    projectCol: string;
+    botCol: string;
+    scoreCol: string;
+    actionsCol: string;
+    pendingScore: string;
+    certifiedBadge: string;
+    inspectButton: string;
+    modalTitle: string;
+    tabPreview: string;
+    tabSource: string;
+    copySource: string;
+    copiedSource: string;
+  };
   profile: {
     eyebrow: string;
     title: string;
@@ -113,6 +134,7 @@ export interface Translations {
     pdfPreviewTitle: string;
     pdfViewButton: string;
     pdfDownloadButton: string;
+    refreshButton: string;
     pdfLockedNotice: string;
     certHeader: string;
     certTitle: string;
@@ -283,8 +305,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       links: [
         { href: "#konu", label: "Konsept & Konu" },
         { href: "#kurallar", label: "Kurallar & Puanlama" },
-        { href: "#takvim", label: "Takvim" },
-        { href: "#profil", label: "Profil & PDF Belge" },
+        { href: "#siralama", label: "Sıralama" },
+        { href: "#profil", label: "Profil & PDF" },
         { href: "#sss", label: "SSS" },
       ],
       admin: "Yönetici",
@@ -435,6 +457,27 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         },
       ],
     },
+    leaderboard: {
+      eyebrow: "CANLI SIRALAMA VE KOD VİTRİNİ",
+      title: "Yarışma Sıralaması ve Proje İnceleme",
+      text: "Yarışmaya gönderilen tüm satranç bulmaca sitelerini, alınan puanları ve yapay zekanın ürettiği HTML kaynak kodlarını herkes açıkça inceleyebilir.",
+      refresh: "Sıralamayı Yenile",
+      empty: "Henüz yüklenmiş bir proje bulunmuyor.",
+      rankCol: "Sıra",
+      participantCol: "Katılımcı",
+      projectCol: "Proje",
+      botCol: "AI Botu",
+      scoreCol: "Puan",
+      actionsCol: "İncele",
+      pendingScore: "Bekliyor",
+      certifiedBadge: "Sertifikalı",
+      inspectButton: "Kodu & Siteyi İncele",
+      modalTitle: "Proje Kodu ve Canlı Önizleme",
+      tabPreview: "Canlı Çalıştır (iframe)",
+      tabSource: "Kaynak Kod (.html)",
+      copySource: "Kodu Kopyala",
+      copiedSource: "Kopyalandı",
+    },
     profile: {
       eyebrow: "ÜYE PROFİLİ VE SONUÇ BELGESİ",
       title: "Katılımcı Profili ve PDF Sonuç Belgesi",
@@ -457,6 +500,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       pdfPreviewTitle: "Yarışma Sonuç Belgesi Önizlemesi",
       pdfViewButton: "PDF Olarak Görüntüle",
       pdfDownloadButton: "PDF İndir",
+      refreshButton: "Durumu Yenile",
       pdfLockedNotice:
         "PDF sonuç belgesi, yönetici tarafından puanın (0-100) girilip sertifikan onaylandığında aktif olacaktır.",
       certHeader: "SENİN YAPAY ZEKAN, SENİN KODUN",
@@ -657,7 +701,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       links: [
         { href: "#konu", label: "Concept & Topic" },
         { href: "#kurallar", label: "Rules & Scoring" },
-        { href: "#takvim", label: "Timeline" },
+        { href: "#siralama", label: "Leaderboard" },
         { href: "#profil", label: "Profile & PDF" },
         { href: "#sss", label: "FAQ" },
       ],
@@ -809,6 +853,27 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         },
       ],
     },
+    leaderboard: {
+      eyebrow: "LIVE LEADERBOARD & CODE SHOWCASE",
+      title: "Competition Rankings & Code Inspector",
+      text: "Everyone can view all submitted chess puzzle sites, scores, and inspect both the live running page and the AI-generated HTML source code.",
+      refresh: "Refresh Rankings",
+      empty: "No projects have been submitted yet.",
+      rankCol: "Rank",
+      participantCol: "Participant",
+      projectCol: "Project",
+      botCol: "AI Bot",
+      scoreCol: "Score",
+      actionsCol: "Inspect",
+      pendingScore: "Pending",
+      certifiedBadge: "Certified",
+      inspectButton: "Inspect Code & Site",
+      modalTitle: "Project Source & Live Preview",
+      tabPreview: "Live Preview (iframe)",
+      tabSource: "Source Code (.html)",
+      copySource: "Copy Source",
+      copiedSource: "Copied",
+    },
     profile: {
       eyebrow: "MEMBER PROFILE & RESULT DOCUMENT",
       title: "Participant Profile & PDF Result Certificate",
@@ -831,6 +896,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       pdfPreviewTitle: "Competition Result Certificate Preview",
       pdfViewButton: "View as PDF",
       pdfDownloadButton: "Download PDF",
+      refreshButton: "Refresh Status",
       pdfLockedNotice:
         "Your PDF result certificate becomes available once the admin enters your score (0–100) and grants your certificate.",
       certHeader: "YOUR AI, YOUR CODE",

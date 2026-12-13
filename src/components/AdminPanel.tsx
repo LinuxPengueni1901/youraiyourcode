@@ -85,9 +85,12 @@ export function AdminPanelModal({
         ? String(selectedSubmission.score)
         : "",
     );
+  }, [selectedSubmission?.id, selectedSubmission?.score]);
+
+  useEffect(() => {
     setStatusMessage(null);
     setCopiedSource(false);
-  }, [selectedSubmission?.id, selectedSubmission?.score]);
+  }, [selectedSubmission?.id]);
 
   useEffect(() => {
     if (!open) return;
@@ -338,9 +341,17 @@ export function AdminPanelModal({
                         }).format(new Date(selectedSubmission.updated_at))}
                       </p>
                     </div>
-                    <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 font-mono text-xs text-[#00F0FF]">
-                      {selectedSubmission.certificate_code}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border border-[#7000FF]/40 bg-[#7000FF]/20 px-3 py-1 font-mono text-xs font-semibold text-[#d7b8ff]">
+                        {t.scoreBadge}{" "}
+                        {selectedSubmission.score !== null && selectedSubmission.score !== undefined
+                          ? `${selectedSubmission.score}/100`
+                          : "—"}
+                      </span>
+                      <span className="rounded-full border border-white/10 bg-black/30 px-3 py-1 font-mono text-xs text-[#00F0FF]">
+                        {selectedSubmission.certificate_code}
+                      </span>
+                    </div>
                   </div>
                   <p className="mt-3 text-sm text-slate-300">{selectedSubmission.description}</p>
 

@@ -17,6 +17,7 @@ import {
   Check,
   ChevronDown,
   Clock,
+  Code2,
   Copy,
   Cpu,
   Crown,
@@ -30,6 +31,7 @@ import {
   LogOut,
   Mail,
   Menu,
+  RefreshCw,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -808,6 +810,255 @@ function TopicAndRules({
   );
 }
 
+function LeaderboardSection({
+  t,
+  submissions,
+  onRefresh,
+  onInspect,
+}: {
+  t: Translations["leaderboard"];
+  submissions: SubmissionRecord[];
+  onRefresh: () => Promise<void>;
+  onInspect: (submission: SubmissionRecord) => void;
+}) {
+  const [refreshing, setRefreshing] = useState(false);
+
+  const sorted = useMemo(() => {
+    return [...submissions].sort((a, b) => {
+      const aScored = a.score !== null && a.score !== undefined;
+      const bScored = b.score !== null && b.score !== undefined;
+      if (aScored && bScored) {
+        if ((b.score as number) !== (a.score as number)) {
+          return (b.score as number) - (a.score as number);
+        }
+      } else if (aScored !== bScored) {
+        return aScored ? -1 : 1;
+      }
+      return new Date(a.updated_at).getTime() - new Date(b.updated_at).getTime();
+    });
+  }, [submissions]);
+
+  return (
+    <section id="siralama" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
+      <SectionHeading eyebrow={t.eyebrow} title={t.title} text={t.text} />
+
+      <div className="mb-4 flex justify-end">
+        <button
+          type="button"
+          disabled={refreshing}
+          onClick={async () => {
+            setRefreshing(true);
+            await onRefresh();
+            setRefreshing(false);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-[#00F0FF]/50 disabled:opacity-50"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
+          {t.refresh}
+        </button>
+      </div>
+
+      {sorted.length === 0 ? (
+        <div className="rounded-3xl border border-white/10 bg-white/5 p-8 text-center text-sm text-slate-400 backdrop-blur-md">
+          {t.empty}
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/5 backdrop-blur-md">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-white/10 bg-black/30 font-mono text-xs tracking-wider text-slate-400">
+                  <th className="px-5 py-3.5">{t.rankCol}</th>
+                  <th className="px-5 py-3.5">{t.participantCol}</th>
+                  <th className="px-5 py-3.5">{t.projectCol}</th>
+                  <th className="px-5 py-3.5">{t.botCol}</th>
+                  <th className="px-5 py-3.5">{t.scoreCol}</th>
+                  <th className="px-5 py-3.5 text-right">{t.actionsCol}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10">
+                {sorted.map((item, idx) => {
+                  const hasScore = item.score !== null && item.score !== undefined;
+                  const rank = hasScore ? idx + 1 : null;
+                  return (
+                    <tr key={item.id} className="transition hover:bg-white/5">
+                      <td className="px-5 py-4 font-mono">
+                        {rank === 1 ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 text-xs font-bold text-amber-300">
+                            <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                            #1
+                          </span>
+                        ) : rank === 2 ? (
+                          <span className="inline-flex items-center rounded-full bg-slate-300/20 px-2.5 py-1 text-xs font-bold text-slate-200">
+                            #2
+                          </span>
+                        ) : rank === 3 ? (
+                          <span className="inline-flex items-center rounded-full bg-orange-400/20 px-2.5 py-1 text-xs font-bold text-orange-300">
+                            #3
+                          </span>
+                        ) : rank !== null ? (
+                          <span className="text-slate-300">#{rank}</span>
+                        ) : (
+                          <span className="text-slate-500">—</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-white">{item.nickname}</span>
+                          {item.certificate_granted ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                              <Award className="h-3 w-3" aria-hidden="true" />
+                              {t.certifiedBadge}
+                            </span>
+                          ) : null}
+                        </div>
+                      </td>
+                      <td className="px-5 py-4 text-slate-200">{item.project_title}</td>
+                      <td className="px-5 py-4">
+                        <span className="rounded-md bg-white/10 px-2.5 py-1 font-mono text-xs text-slate-200">
+                          {item.ai_bot}
+                        </span>
+                      </td>
+                      <td className="px-5 py-4 font-mono">
+                        {hasScore ? (
+                          <span className="text-base font-bold text-[#00F0FF]">{item.score} / 100</span>
+                        ) : (
+                          <span className="text-xs text-slate-400">{t.pendingScore}</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => onInspect(item)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-3.5 py-1.5 text-xs font-semibold text-[#00F0FF] transition hover:bg-[#00F0FF]/20"
+                        >
+                          <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t.inspectButton}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function CodeInspectorModal({
+  submission,
+  t,
+  closeAria,
+  onClose,
+}: {
+  submission: SubmissionRecord | null;
+  t: Translations["leaderboard"];
+  closeAria: string;
+  onClose: () => void;
+}) {
+  const [tab, setTab] = useState<"preview" | "source">("preview");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setTab("preview");
+    setCopied(false);
+  }, [submission?.id]);
+
+  async function handleCopy(): Promise<void> {
+    if (!submission) return;
+    await navigator.clipboard.writeText(submission.html_content);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  }
+
+  return (
+    <Modal
+      open={Boolean(submission)}
+      title={submission ? `${submission.project_title} — ${submission.nickname}` : t.modalTitle}
+      titleId="code-inspector-title"
+      wide
+      closeAria={closeAria}
+      onClose={onClose}
+    >
+      {submission ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-md bg-white/10 px-2.5 py-1 font-mono text-white">
+                {submission.ai_bot}
+              </span>
+              <span className="rounded-md bg-[#7000FF]/25 px-2.5 py-1 font-mono text-[#d7b8ff]">
+                {submission.score !== null && submission.score !== undefined
+                  ? `${submission.score} / 100`
+                  : t.pendingScore}
+              </span>
+              <span className="font-mono text-slate-400">{submission.file_name}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setTab("preview")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  tab === "preview"
+                    ? "bg-[#00F0FF] text-[#041018]"
+                    : "border border-white/15 bg-white/5 text-slate-200 hover:border-[#00F0FF]/50"
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.tabPreview}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("source")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  tab === "source"
+                    ? "bg-[#00F0FF] text-[#041018]"
+                    : "border border-white/15 bg-white/5 text-slate-200 hover:border-[#00F0FF]/50"
+                }`}
+              >
+                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {t.tabSource}
+              </button>
+              {tab === "source" ? (
+                <button
+                  type="button"
+                  onClick={() => void handleCopy()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-slate-200 hover:border-[#00F0FF]/50"
+                >
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {copied ? t.copiedSource : t.copySource}
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-300">{submission.description}</p>
+
+          {tab === "preview" ? (
+            <iframe
+              title={`${submission.project_title} preview`}
+              sandbox="allow-scripts allow-modals"
+              srcDoc={submission.html_content}
+              className="h-[60vh] w-full rounded-2xl border border-white/15 bg-white"
+            />
+          ) : (
+            <pre className="h-[60vh] overflow-auto rounded-2xl border border-white/15 bg-black/60 p-4 font-mono text-xs leading-relaxed text-[#9af7ff]">
+              {submission.html_content}
+            </pre>
+          )}
+        </div>
+      ) : null}
+    </Modal>
+  );
+}
+
 function Timeline({ t }: { t: Translations["timeline"] }) {
   return (
     <section id="takvim" className="scroll-mt-24 mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
@@ -839,6 +1090,7 @@ function MemberProfileAndCertificate({
   user,
   submission,
   onRequireAuth,
+  onRefresh,
   onViewPdf,
 }: {
   lang: Lang;
@@ -846,9 +1098,11 @@ function MemberProfileAndCertificate({
   user: ParticipantRecord | null;
   submission: SubmissionRecord | null;
   onRequireAuth: () => void;
+  onRefresh: () => Promise<void>;
   onViewPdf: (pdfUrl: string) => void;
 }) {
   const [copied, setCopied] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const isCertificateReady = Boolean(
     user &&
@@ -915,10 +1169,25 @@ function MemberProfileAndCertificate({
         <div className="space-y-8">
           {/* Member Info Card */}
           <div className="mx-auto max-w-4xl rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-md sm:p-8">
-            <h3 className="mb-5 flex items-center gap-2 text-lg font-semibold text-white">
-              <User className="h-5 w-5 text-[#00F0FF]" aria-hidden="true" />
-              {t.memberInfoTitle}
-            </h3>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h3 className="flex items-center gap-2 text-lg font-semibold text-white">
+                <User className="h-5 w-5 text-[#00F0FF]" aria-hidden="true" />
+                {t.memberInfoTitle}
+              </h3>
+              <button
+                type="button"
+                disabled={refreshing}
+                onClick={async () => {
+                  setRefreshing(true);
+                  await onRefresh();
+                  setRefreshing(false);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-[#00F0FF]/50 disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
+                {t.refreshButton}
+              </button>
+            </div>
             <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
                 <dt className="text-xs text-slate-400">{t.nicknameLabel}</dt>
@@ -1719,6 +1988,8 @@ export default function App() {
 
   const [participantCount, setParticipantCount] = useState<number>(0);
   const [submissionCount, setSubmissionCount] = useState<number>(0);
+  const [leaderboardSubmissions, setLeaderboardSubmissions] = useState<SubmissionRecord[]>([]);
+  const [inspectedSubmission, setInspectedSubmission] = useState<SubmissionRecord | null>(null);
   const [currentUser, setCurrentUser] = useState<ParticipantRecord | null>(null);
   const [currentSubmission, setCurrentSubmission] = useState<SubmissionRecord | null>(null);
 
@@ -1752,12 +2023,16 @@ export default function App() {
 
   const refreshCounts = useCallback(async () => {
     if (!supabase) return;
-    const [{ count: pCount }, { count: sCount }] = await Promise.all([
+    const [{ count: pCount }, { data: sData }] = await Promise.all([
       supabase.from("participants").select("id", { count: "exact", head: true }),
-      supabase.from("submissions").select("id", { count: "exact", head: true }),
+      supabase.from("submissions").select("*").order("updated_at", { ascending: false }),
     ]);
     if (typeof pCount === "number") setParticipantCount(pCount);
-    if (typeof sCount === "number") setSubmissionCount(sCount);
+    if (sData) {
+      const list = sData as SubmissionRecord[];
+      setLeaderboardSubmissions(list);
+      setSubmissionCount(list.length);
+    }
   }, []);
 
   const loadUserSession = useCallback(async (userId: string) => {
@@ -1806,6 +2081,18 @@ export default function App() {
       void loadUserSession(savedId);
     }
   }, [refreshCounts, loadUserSession]);
+
+  useEffect(() => {
+    function onFocus() {
+      const savedId = getSavedSessionId();
+      if (savedId) {
+        void loadUserSession(savedId);
+      }
+      void refreshCounts();
+    }
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [loadUserSession, refreshCounts]);
 
   function openAuth(): void {
     setAuthMode(participantCount >= MAX_PARTICIPANTS ? "login" : "register");
@@ -1980,6 +2267,7 @@ export default function App() {
     if (error || !data) return error?.message ?? t.errors.genericError;
     const updated = data as SubmissionRecord;
     setAdminSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
+    setLeaderboardSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
     if (currentSubmission?.id === submissionId) {
       setCurrentSubmission(updated);
     }
@@ -2001,6 +2289,7 @@ export default function App() {
     if (error || !data) return error?.message ?? t.errors.genericError;
     const updated = data as SubmissionRecord;
     setAdminSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
+    setLeaderboardSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
     if (currentSubmission?.id === submissionId) {
       setCurrentSubmission(updated);
     }
@@ -2063,6 +2352,12 @@ export default function App() {
             onJoin={join}
           />
           <TopicAndRules topicT={t.topic} rulesT={t.rules} />
+          <LeaderboardSection
+            t={t.leaderboard}
+            submissions={leaderboardSubmissions}
+            onRefresh={refreshCounts}
+            onInspect={(sub) => setInspectedSubmission(sub)}
+          />
           <Timeline t={t.timeline} />
           <MemberProfileAndCertificate
             lang={lang}
@@ -2070,6 +2365,9 @@ export default function App() {
             user={currentUser}
             submission={currentSubmission}
             onRequireAuth={openAuth}
+            onRefresh={async () => {
+              if (currentUser) await loadUserSession(currentUser.id);
+            }}
             onViewPdf={(url) => setPdfModalUrl(url)}
           />
           <ProjectSubmission
@@ -2145,6 +2443,13 @@ export default function App() {
             />
           ) : null}
         </Modal>
+
+        <CodeInspectorModal
+          submission={inspectedSubmission}
+          t={t.leaderboard}
+          closeAria={t.modal.closeAria}
+          onClose={() => setInspectedSubmission(null)}
+        />
       </div>
     </div>
   );

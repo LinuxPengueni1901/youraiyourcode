@@ -1127,6 +1127,7 @@ function MemberProfileAndCertificate({
         aiBot: submission.ai_bot || user.ai_bot,
         projectTitle: submission.project_title,
         score: submission.score,
+        adminNote: submission.admin_note,
         certificateCode: submission.certificate_code,
         issuedAt: submission.updated_at,
       },
@@ -1143,6 +1144,7 @@ function MemberProfileAndCertificate({
         aiBot: submission.ai_bot || user.ai_bot,
         projectTitle: submission.project_title,
         score: submission.score,
+        adminNote: submission.admin_note,
         certificateCode: submission.certificate_code,
         issuedAt: submission.updated_at,
       },
@@ -1292,6 +1294,14 @@ function MemberProfileAndCertificate({
                   </p>
                 </div>
               </div>
+              {submission?.admin_note ? (
+                <div className="mx-auto mt-4 max-w-xl rounded-2xl border border-[#00F0FF]/20 bg-black/25 px-4 py-3 text-center">
+                  <p className="font-mono text-[10px] tracking-[0.18em] text-[#00F0FF]">
+                    {t.certNoteLabel}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-200">{submission.admin_note}</p>
+                </div>
+              ) : null}
               <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-sm text-slate-400 sm:flex-row sm:items-center">
                 <span>{t.certOrganizer}</span>
                 <span>

@@ -6,6 +6,7 @@ export interface CertificatePdfInput {
   aiBot: string;
   projectTitle: string;
   score: number;
+  adminNote?: string | null;
   certificateCode: string;
   issuedAt: string;
 }
@@ -155,6 +156,22 @@ function renderCertificateCanvas(input: CertificatePdfInput, lang: Lang): HTMLCa
         : "700 28px 'JetBrains Mono', Consolas, monospace";
     ctx.fillText(card.value, cx + cardW / 2, cardY + 130);
   });
+
+  // Judge / Admin Note (if present)
+  const trimmedNote = input.adminNote?.trim();
+  if (trimmedNote) {
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#00F0FF";
+    ctx.font = "700 16px 'JetBrains Mono', Consolas, monospace";
+    ctx.fillText(t.certNoteLabel, width / 2, 932);
+
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "400 21px 'Outfit', 'Segoe UI', Arial, sans-serif";
+    const noteLines = wrapText(ctx, trimmedNote, 1280).slice(0, 2);
+    noteLines.forEach((line, idx) => {
+      ctx.fillText(line, width / 2, 966 + idx * 28);
+    });
+  }
 
   // Footer metadata
   const formattedDate = new Intl.DateTimeFormat(lang === "tr" ? "tr-TR" : "en-US", {

@@ -144,6 +144,7 @@ export interface Translations {
     certBody: string;
     certScoreLabel: string;
     certAiBotLabel: string;
+    certNoteLabel: string;
     certOrganizer: string;
     certDateLabel: string;
     certCodeLabel: string;
@@ -528,6 +529,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         "Bu belge, aşağıda bilgileri yer alan katılımcının yalnızca yapay zekaya prompt yazarak hiç insan kodu müdahalesi olmadan ürettiği proje ile yarışmayı tamamladığını ve değerlendirme sonucunu gösterir.",
       certScoreLabel: "ALINAN PUAN",
       certAiBotLabel: "KULLANILAN AI BOTU",
+      certNoteLabel: "JÜRİ NOTU",
       certOrganizer: "Düzenleyen: Bireysel Yarışma Organizasyonu",
       certDateLabel: "Tarih",
       certCodeLabel: "DOĞRULAMA KODU",
@@ -941,6 +943,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         "This certificate confirms that the participant below completed the competition by generating a single-file project solely through AI prompts with zero manual human code, and records their official evaluation score.",
       certScoreLabel: "FINAL SCORE",
       certAiBotLabel: "AI BOT USED",
+      certNoteLabel: "JUDGE NOTE",
       certOrganizer: "Organizer: Individual Competition Host",
       certDateLabel: "Date",
       certCodeLabel: "VERIFICATION CODE",

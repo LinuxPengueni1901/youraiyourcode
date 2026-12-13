@@ -8,6 +8,7 @@ import {
   LogOut,
   RefreshCw,
   ShieldCheck,
+  Trash2,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -26,6 +27,7 @@ interface AdminPanelProps {
   onRefresh: () => Promise<void>;
   onUpdateScore: (submissionId: string, score: number) => Promise<string | null>;
   onToggleCertificate: (submissionId: string, granted: boolean) => Promise<string | null>;
+  onDeleteParticipant: (participantId: string) => Promise<string | null>;
 }
 
 function formatBytes(bytes: number): string {
@@ -46,12 +48,14 @@ export function AdminPanelModal({
   onRefresh,
   onUpdateScore,
   onToggleCertificate,
+  onDeleteParticipant,
 }: AdminPanelProps) {
   const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null);
   const [viewTab, setViewTab] = useState<"preview" | "source">("preview");
   const [scoreInput, setScoreInput] = useState<string>("");
   const [savingScore, setSavingScore] = useState(false);
   const [togglingCert, setTogglingCert] = useState(false);
+  const [deletingUser, setDeletingUser] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [copiedSource, setCopiedSource] = useState(false);
 
@@ -151,6 +155,21 @@ export function AdminPanelModal({
     await navigator.clipboard.writeText(selectedSubmission.html_content);
     setCopiedSource(true);
     window.setTimeout(() => setCopiedSource(false), 1600);
+  }
+
+  async function handleDeleteParticipant(): Promise<void> {
+    if (!selectedParticipant) return;
+    const confirmed = window.confirm(t.confirmDeleteParticipant(selectedParticipant.nickname));
+    if (!confirmed) return;
+    setDeletingUser(true);
+    setStatusMessage(null);
+    const err = await onDeleteParticipant(selectedParticipant.id);
+    setDeletingUser(false);
+    if (err) {
+      setStatusMessage({ type: "err", text: err });
+    } else {
+      setSelectedParticipantId(null);
+    }
   }
 
   return (
@@ -304,10 +323,39 @@ export function AdminPanelModal({
               </div>
             ) : !selectedSubmission ? (
               <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <h4 className="text-lg font-semibold text-white">{selectedParticipant.nickname}</h4>
-                <p className="mt-1 text-sm text-slate-400">
-                  {selectedParticipant.email} · {t.botBadge} {selectedParticipant.ai_bot}
-                </p>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h4 className="text-lg font-semibold text-white">{selectedParticipant.nickname}</h4>
+                    <p className="mt-1 text-sm text-slate-400">
+                      {selectedParticipant.email} · {t.botBadge} {selectedParticipant.ai_bot}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={deletingUser}
+                    onClick={() => void handleDeleteParticipant()}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/35 bg-rose-400/10 px-3.5 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {deletingUser ? t.deletingParticipant : t.deleteParticipant}
+                  </button>
+                </div>
+                {statusMessage ? (
+                  <p
+                    className={`mt-3 flex items-center gap-2 rounded-xl px-3 py-2 text-xs ${
+                      statusMessage.type === "ok"
+                        ? "border border-emerald-400/30 bg-emerald-400/10 text-emerald-100"
+                        : "border border-rose-400/30 bg-rose-400/10 text-rose-100"
+                    }`}
+                  >
+                    {statusMessage.type === "ok" ? (
+                      <Check className="h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <TriangleAlert className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    {statusMessage.text}
+                  </p>
+                ) : null}
                 <p className="mt-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-4 text-sm text-amber-100">
                   {t.noSubmissionForUser}
                 </p>
@@ -401,6 +449,16 @@ export function AdminPanelModal({
                       {selectedSubmission.certificate_granted
                         ? t.revokeCertificate
                         : t.grantCertificate}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={deletingUser}
+                      onClick={() => void handleDeleteParticipant()}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-400/35 bg-rose-400/10 px-3.5 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-400/20 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      {deletingUser ? t.deletingParticipant : t.deleteParticipant}
                     </button>
                   </div>
 

@@ -260,6 +260,10 @@ export interface Translations {
     revokeCertificate: string;
     certificateGrantedMsg: string;
     certificateRevokedMsg: string;
+    deleteParticipant: string;
+    deletingParticipant: string;
+    confirmDeleteParticipant: (nickname: string) => string;
+    participantDeletedMsg: string;
     submittedAtLabel: string;
     fileLabel: string;
     close: string;
@@ -656,6 +660,11 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       revokeCertificate: "Sertifikayı Geri Al",
       certificateGrantedMsg: "Sertifika onaylandı (certificate_granted = true).",
       certificateRevokedMsg: "Sertifika onayı kaldırıldı.",
+      deleteParticipant: "Yarışmacıyı Sil",
+      deletingParticipant: "Siliniyor...",
+      confirmDeleteParticipant: (nickname) =>
+        `"${nickname}" adlı yarışmacıyı ve varsa yüklediği projeyi kalıcı olarak silmek istediğine emin misin?`,
+      participantDeletedMsg: "Yarışmacı ve projesi silindi.",
       submittedAtLabel: "Teslim:",
       fileLabel: "Dosya:",
       close: "Kapat",
@@ -1052,6 +1061,11 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       revokeCertificate: "Revoke Certificate",
       certificateGrantedMsg: "Certificate granted (certificate_granted = true).",
       certificateRevokedMsg: "Certificate revoked.",
+      deleteParticipant: "Delete Participant",
+      deletingParticipant: "Deleting...",
+      confirmDeleteParticipant: (nickname) =>
+        `Are you sure you want to permanently delete participant "${nickname}" and their submission?`,
+      participantDeletedMsg: "Participant and submission deleted.",
       submittedAtLabel: "Submitted:",
       fileLabel: "File:",
       close: "Close",

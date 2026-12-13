@@ -2259,12 +2259,17 @@ export default function App() {
     if (!supabase) return t.errors.supabaseNotConfigured;
     const { data, error } = await supabase
       .from("submissions")
-      .update({ score })
+      .update({ score, updated_at: new Date().toISOString() })
       .eq("id", submissionId)
       .select("*")
-      .single();
+      .maybeSingle();
 
-    if (error || !data) return error?.message ?? t.errors.genericError;
+    if (error) return error.message;
+    if (!data) {
+      return lang === "tr"
+        ? "Supabase güncelleme izni (RLS UPDATE policy) eksik görünüyor. SQL Editor'de UPDATE politikasını ekleyin."
+        : "Supabase update permission (RLS UPDATE policy) appears missing. Please add the UPDATE policy in SQL Editor.";
+    }
     const updated = data as SubmissionRecord;
     setAdminSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
     setLeaderboardSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
@@ -2281,18 +2286,53 @@ export default function App() {
     if (!supabase) return t.errors.supabaseNotConfigured;
     const { data, error } = await supabase
       .from("submissions")
-      .update({ certificate_granted: granted })
+      .update({ certificate_granted: granted, updated_at: new Date().toISOString() })
       .eq("id", submissionId)
       .select("*")
-      .single();
+      .maybeSingle();
 
-    if (error || !data) return error?.message ?? t.errors.genericError;
+    if (error) return error.message;
+    if (!data) {
+      return lang === "tr"
+        ? "Supabase güncelleme izni (RLS UPDATE policy) eksik görünüyor. SQL Editor'de UPDATE politikasını ekleyin."
+        : "Supabase update permission (RLS UPDATE policy) appears missing. Please add the UPDATE policy in SQL Editor.";
+    }
     const updated = data as SubmissionRecord;
     setAdminSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
     setLeaderboardSubmissions((prev) => prev.map((s) => (s.id === submissionId ? updated : s)));
     if (currentSubmission?.id === submissionId) {
       setCurrentSubmission(updated);
     }
+    return null;
+  }
+
+  async function handleAdminDeleteParticipant(participantId: string): Promise<string | null> {
+    if (!supabase) return t.errors.supabaseNotConfigured;
+    const { data, error } = await supabase
+      .from("participants")
+      .delete()
+      .eq("id", participantId)
+      .select("id")
+      .maybeSingle();
+
+    if (error) return error.message;
+    if (!data) {
+      return lang === "tr"
+        ? "Supabase silme izni (RLS DELETE policy) eksik görünüyor. SQL Editor'de DELETE politikasını ekleyin."
+        : "Supabase delete permission (RLS DELETE policy) appears missing. Please add the DELETE policy in SQL Editor.";
+    }
+
+    setAdminParticipants((prev) => prev.filter((p) => p.id !== participantId));
+    setAdminSubmissions((prev) => prev.filter((s) => s.participant_id !== participantId));
+    setLeaderboardSubmissions((prev) => prev.filter((s) => s.participant_id !== participantId));
+
+    if (currentUser?.id === participantId) {
+      saveSessionId(null);
+      setCurrentUser(null);
+      setCurrentSubmission(null);
+    }
+
+    await refreshCounts();
     return null;
   }
 
@@ -2425,6 +2465,7 @@ export default function App() {
           onRefresh={refreshAdminData}
           onUpdateScore={handleAdminUpdateScore}
           onToggleCertificate={handleAdminToggleCertificate}
+          onDeleteParticipant={handleAdminDeleteParticipant}
         />
 
         <Modal

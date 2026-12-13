@@ -128,6 +128,8 @@ export interface Translations {
     noSubmissionYet: string;
     scoreLabel: string;
     scorePending: string;
+    adminNoteLabel: string;
+    adminNoteEmpty: string;
     certificateStatusLabel: string;
     certificateGranted: string;
     certificatePending: string;
@@ -177,6 +179,13 @@ export interface Translations {
     fileVerified: string;
     previewFile: string;
     savedFile: string;
+    selfCheckTitle: string;
+    selfCheckLocalStorageOk: string;
+    selfCheckLocalStorageWarn: string;
+    selfCheckScriptOk: string;
+    selfCheckScriptWarn: string;
+    selfCheckStyleOk: string;
+    selfCheckStyleWarn: string;
     noticeCreated: string;
     noticeUpdated: string;
   };
@@ -253,6 +262,8 @@ export interface Translations {
     copySource: string;
     copiedSource: string;
     scoreInputLabel: string;
+    adminNoteInputLabel: string;
+    adminNotePlaceholder: string;
     saveScore: string;
     savingScore: string;
     scoreSaved: string;
@@ -499,6 +510,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       noSubmissionYet: "Henüz .html proje yüklenmedi",
       scoreLabel: "Değerlendirme Puanı",
       scorePending: "Henüz puanlanmadı",
+      adminNoteLabel: "Yönetici / Jüri Notu",
+      adminNoteEmpty: "Henüz değerlendirme notu girilmedi",
       certificateStatusLabel: "Sertifika Durumu",
       certificateGranted: "Onaylandı — PDF Hazır",
       certificatePending: "Yönetici onayı bekleniyor",
@@ -553,6 +566,13 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       fileVerified: "HTML doğrulandı",
       previewFile: "Yüklenen dosyayı önizle",
       savedFile: "Supabase'deki dosya:",
+      selfCheckTitle: "Otomatik Ön Kontrol",
+      selfCheckLocalStorageOk: "localStorage kullanımı tespit edildi",
+      selfCheckLocalStorageWarn: "localStorage kullanımı bulunamadı (kurallar gereği zorunludur)",
+      selfCheckScriptOk: "<script> (JavaScript) kodu mevcut",
+      selfCheckScriptWarn: "<script> etiketi bulunamadı (etkileşimli bulmacalar için JS gerekir)",
+      selfCheckStyleOk: "<style> (CSS) tasarımı mevcut",
+      selfCheckStyleWarn: "<style> etiketi bulunamadı (Styling puanını etkileyebilir)",
       noticeCreated: "Projen Supabase'e kaydedildi! Yönetici puanlama ve sertifika onayı bekleniyor.",
       noticeUpdated: "Gönderimin Supabase üzerinde güncellendi.",
     },
@@ -654,7 +674,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       copySource: "Kodu Kopyala",
       copiedSource: "Kopyalandı",
       scoreInputLabel: "Puan (0–100)",
-      saveScore: "Puanı Kaydet",
+      adminNoteInputLabel: "Değerlendirme Notu (İsteğe bağlı)",
+      adminNotePlaceholder: "Örn: Satranç kuralları eksiksiz, tasarım sade olduğu için 85 puan.",
+      saveScore: "Puan & Notu Kaydet",
       savingScore: "Kaydediliyor...",
       scoreSaved: "Puan kaydedildi.",
       scoreRangeError: "Puan 0 ile 100 arasında bir tam sayı olmalıdır.",
@@ -901,6 +923,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       noSubmissionYet: "No .html file submitted yet",
       scoreLabel: "Evaluation Score",
       scorePending: "Not scored yet",
+      adminNoteLabel: "Admin / Judge Note",
+      adminNoteEmpty: "No evaluation note yet",
       certificateStatusLabel: "Certificate Status",
       certificateGranted: "Approved — PDF Ready",
       certificatePending: "Awaiting admin approval",
@@ -955,6 +979,13 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       fileVerified: "HTML verified",
       previewFile: "Preview uploaded file",
       savedFile: "File in Supabase:",
+      selfCheckTitle: "Automatic Self-Check",
+      selfCheckLocalStorageOk: "localStorage usage detected",
+      selfCheckLocalStorageWarn: "No localStorage usage found (mandatory per rules)",
+      selfCheckScriptOk: "<script> (JavaScript) code detected",
+      selfCheckScriptWarn: "No <script> tag found (JS is required for interactive puzzles)",
+      selfCheckStyleOk: "<style> (CSS) styling detected",
+      selfCheckStyleWarn: "No <style> tag found (may affect Styling score)",
       noticeCreated: "Project saved to Supabase! Awaiting admin scoring and certificate approval.",
       noticeUpdated: "Your submission has been updated in Supabase.",
     },
@@ -1056,7 +1087,9 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       copySource: "Copy Source",
       copiedSource: "Copied",
       scoreInputLabel: "Score (0–100)",
-      saveScore: "Save Score",
+      adminNoteInputLabel: "Evaluation Note (Optional)",
+      adminNotePlaceholder: "e.g. Legal chess rules work well; clean UI.",
+      saveScore: "Save Score & Note",
       savingScore: "Saving...",
       scoreSaved: "Score saved.",
       scoreRangeError: "Score must be an integer between 0 and 100.",

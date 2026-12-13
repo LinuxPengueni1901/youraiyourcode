@@ -1228,6 +1228,14 @@ function MemberProfileAndCertificate({
                 </dd>
               </div>
             </dl>
+            {submission ? (
+              <div className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-4">
+                <p className="text-xs text-slate-400">{t.adminNoteLabel}</p>
+                <p className="mt-1 text-sm text-slate-200">
+                  {submission.admin_note ? submission.admin_note : t.adminNoteEmpty}
+                </p>
+              </div>
+            ) : null}
           </div>
 
           {/* Live Certificate Preview */}
@@ -1870,6 +1878,44 @@ function ProjectSubmission({
                     {t.removeFile}
                   </button>
                 </div>
+                <div className="mt-3 rounded-xl border border-white/10 bg-white/5 p-3">
+                  <p className="mb-2 font-mono text-[11px] font-semibold tracking-wider text-[#00F0FF] uppercase">
+                    {t.selfCheckTitle}
+                  </p>
+                  <ul className="space-y-1.5 text-xs">
+                    {[
+                      {
+                        ok: /\blocalStorage\b/i.test(selectedFile.content),
+                        okText: t.selfCheckLocalStorageOk,
+                        warnText: t.selfCheckLocalStorageWarn,
+                      },
+                      {
+                        ok: /<\s*script\b/i.test(selectedFile.content),
+                        okText: t.selfCheckScriptOk,
+                        warnText: t.selfCheckScriptWarn,
+                      },
+                      {
+                        ok: /<\s*style\b/i.test(selectedFile.content),
+                        okText: t.selfCheckStyleOk,
+                        warnText: t.selfCheckStyleWarn,
+                      },
+                    ].map((check) => (
+                      <li
+                        key={check.okText}
+                        className={`flex items-start gap-2 ${
+                          check.ok ? "text-emerald-200" : "text-amber-200"
+                        }`}
+                      >
+                        {check.ok ? (
+                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+                        ) : (
+                          <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+                        )}
+                        <span>{check.ok ? check.okText : check.warnText}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <details className="mt-3">
                   <summary className="cursor-pointer text-sm text-[#00F0FF]">{t.previewFile}</summary>
                   <iframe
@@ -2309,11 +2355,19 @@ export default function App() {
     return null;
   }
 
-  async function handleAdminUpdateScore(submissionId: string, score: number): Promise<string | null> {
+  async function handleAdminUpdateScore(
+    submissionId: string,
+    score: number,
+    adminNote: string,
+  ): Promise<string | null> {
     if (!supabase) return t.errors.supabaseNotConfigured;
     const { data, error } = await supabase
       .from("submissions")
-      .update({ score, updated_at: new Date().toISOString() })
+      .update({
+        score,
+        admin_note: adminNote || null,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", submissionId)
       .select("*")
       .maybeSingle();

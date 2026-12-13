@@ -21,6 +21,7 @@ export interface SubmissionRecord {
   html_content: string;
   certificate_code: string;
   score: number | null;
+  admin_note?: string | null;
   certificate_granted: boolean;
   submitted_at: string;
   updated_at: string;

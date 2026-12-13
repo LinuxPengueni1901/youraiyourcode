@@ -25,7 +25,7 @@ interface AdminPanelProps {
   onClose: () => void;
   onLogout: () => void;
   onRefresh: () => Promise<void>;
-  onUpdateScore: (submissionId: string, score: number) => Promise<string | null>;
+  onUpdateScore: (submissionId: string, score: number, adminNote: string) => Promise<string | null>;
   onToggleCertificate: (submissionId: string, granted: boolean) => Promise<string | null>;
   onDeleteParticipant: (participantId: string) => Promise<string | null>;
 }
@@ -53,6 +53,7 @@ export function AdminPanelModal({
   const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null);
   const [viewTab, setViewTab] = useState<"preview" | "source">("preview");
   const [scoreInput, setScoreInput] = useState<string>("");
+  const [noteInput, setNoteInput] = useState<string>("");
   const [savingScore, setSavingScore] = useState(false);
   const [togglingCert, setTogglingCert] = useState(false);
   const [deletingUser, setDeletingUser] = useState(false);
@@ -89,7 +90,8 @@ export function AdminPanelModal({
         ? String(selectedSubmission.score)
         : "",
     );
-  }, [selectedSubmission?.id, selectedSubmission?.score]);
+    setNoteInput(selectedSubmission?.admin_note ?? "");
+  }, [selectedSubmission?.id, selectedSubmission?.score, selectedSubmission?.admin_note]);
 
   useEffect(() => {
     setStatusMessage(null);
@@ -124,7 +126,7 @@ export function AdminPanelModal({
     }
     setSavingScore(true);
     setStatusMessage(null);
-    const err = await onUpdateScore(selectedSubmission.id, parsed);
+    const err = await onUpdateScore(selectedSubmission.id, parsed, noteInput.trim());
     setSavingScore(false);
     if (err) {
       setStatusMessage({ type: "err", text: err });
@@ -404,36 +406,53 @@ export function AdminPanelModal({
                   <p className="mt-3 text-sm text-slate-300">{selectedSubmission.description}</p>
 
                   {/* Score & Certificate Controls */}
-                  <div className="mt-4 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-end">
-                    <div className="flex-1">
+                  <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+                    <div>
                       <label
-                        htmlFor="admin-score-input"
+                        htmlFor="admin-note-input"
                         className="mb-1.5 block text-xs font-medium text-slate-300"
                       >
-                        {t.scoreInputLabel}
+                        {t.adminNoteInputLabel}
                       </label>
-                      <div className="flex gap-2">
-                        <input
-                          id="admin-score-input"
-                          type="number"
-                          min={0}
-                          max={100}
-                          step={1}
-                          value={scoreInput}
-                          onChange={(e) => setScoreInput(e.target.value)}
-                          placeholder="0 - 100"
-                          className="w-32 rounded-xl border border-white/15 bg-black/40 px-3 py-2 font-mono text-sm text-white outline-none focus:border-[#00F0FF]"
-                        />
-                        <button
-                          type="button"
-                          disabled={savingScore}
-                          onClick={() => void handleSaveScore()}
-                          className="inline-flex items-center justify-center rounded-xl bg-[#00F0FF] px-4 py-2 text-xs font-semibold text-[#041018] transition hover:shadow-[0_0_16px_rgba(0,240,255,0.4)] disabled:opacity-50"
-                        >
-                          {savingScore ? t.savingScore : t.saveScore}
-                        </button>
-                      </div>
+                      <textarea
+                        id="admin-note-input"
+                        rows={2}
+                        value={noteInput}
+                        onChange={(e) => setNoteInput(e.target.value)}
+                        placeholder={t.adminNotePlaceholder}
+                        className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none focus:border-[#00F0FF]"
+                      />
                     </div>
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                      <div className="flex-1">
+                        <label
+                          htmlFor="admin-score-input"
+                          className="mb-1.5 block text-xs font-medium text-slate-300"
+                        >
+                          {t.scoreInputLabel}
+                        </label>
+                        <div className="flex gap-2">
+                          <input
+                            id="admin-score-input"
+                            type="number"
+                            min={0}
+                            max={100}
+                            step={1}
+                            value={scoreInput}
+                            onChange={(e) => setScoreInput(e.target.value)}
+                            placeholder="0 - 100"
+                            className="w-32 rounded-xl border border-white/15 bg-black/40 px-3 py-2 font-mono text-sm text-white outline-none focus:border-[#00F0FF]"
+                          />
+                          <button
+                            type="button"
+                            disabled={savingScore}
+                            onClick={() => void handleSaveScore()}
+                            className="inline-flex items-center justify-center rounded-xl bg-[#00F0FF] px-4 py-2 text-xs font-semibold text-[#041018] transition hover:shadow-[0_0_16px_rgba(0,240,255,0.4)] disabled:opacity-50"
+                          >
+                            {savingScore ? t.savingScore : t.saveScore}
+                          </button>
+                        </div>
+                      </div>
 
                     <button
                       type="button"
@@ -460,6 +479,7 @@ export function AdminPanelModal({
                       <Trash2 className="h-4 w-4" />
                       {deletingUser ? t.deletingParticipant : t.deleteParticipant}
                     </button>
+                    </div>
                   </div>
 
                   {statusMessage ? (

@@ -193,6 +193,7 @@ export interface Translations {
     brand: string;
     description: string;
     contactTitle: string;
+    socialsTitle: string;
     location: string;
     copyright: string;
   };
@@ -592,6 +593,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       description:
         "Tamamen bireysel olarak düzenlenen, hiç insan müdahalesi olmadan yapay zekanın tek başına kod üretme gücünü ölçen satranç bulmaca sitesi yarışması. Herhangi bir kurum veya sponsor bağlılığı yoktur.",
       contactTitle: "İletişim",
+      socialsTitle: "Sosyal & Topluluk Bağlantıları",
       location: "Çevrimiçi · Bireysel Organizasyon",
       copyright: "© 2026–2027 Senin Yapay Zekan, Senin Kodun.",
     },
@@ -993,6 +995,7 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
       description:
         "An individually organized online competition measuring what AI can build completely on its own with zero human code edits. No institutional or corporate affiliation.",
       contactTitle: "Contact",
+      socialsTitle: "Social & Community Links",
       location: "Online · Individual Organizer",
       copyright: "© 2026–2027 Your AI, Your Code.",
     },

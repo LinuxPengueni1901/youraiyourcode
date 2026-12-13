@@ -1936,6 +1936,17 @@ function FAQ({ t }: { t: Translations["faq"] }) {
   );
 }
 
+const SOCIAL_LINKS: Array<{ label: string; href: string }> = [
+  { label: "Donanım Arşivi Forum", href: "https://forum.donanimarsivi.com/uyeler/youraiyourcode.251085/" },
+  { label: "X", href: "https://x.com/youraiyourcode" },
+  { label: "dev.to", href: "https://dev.to/youraiyourcode" },
+  { label: "Hacker News", href: "https://news.ycombinator.com/user?id=youraiyourcode" },
+  { label: "DonanımHaber", href: "https://forum.donanimhaber.com/" },
+  { label: "GitHub", href: "https://github.com/LinuxPengueni1901" },
+  { label: "Lichess", href: "https://lichess.org/@/youraiyourcode" },
+  { label: "Chess.com", href: "https://www.chess.com/member/tahachess1901" },
+];
+
 function Footer({
   t,
   adminLabel,
@@ -1973,6 +1984,25 @@ function Footer({
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             {adminLabel}
           </button>
+        </div>
+      </div>
+      <div className="mx-auto max-w-6xl border-t border-white/10 px-4 py-6 sm:px-6">
+        <p className="mb-3 text-xs font-semibold tracking-wider text-slate-400 uppercase">
+          {t.socialsTitle}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {SOCIAL_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
+            >
+              <Globe className="h-3 w-3 text-[#00F0FF]" aria-hidden="true" />
+              {item.label}
+            </a>
+          ))}
         </div>
       </div>
       <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-slate-500">

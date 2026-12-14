@@ -27,6 +27,35 @@ export interface SubmissionRecord {
   updated_at: string;
 }
 
+export type ForumTopic =
+  | "fikir"
+  | "styling"
+  | "ai"
+  | "satranc"
+  | "hata"
+  | "vitrin"
+  | "diger";
+
+export interface ForumPostRecord {
+  id: string;
+  participant_id: string;
+  nickname: string;
+  topic: ForumTopic;
+  post_lang: "tr" | "en";
+  title: string;
+  content: string;
+  created_at: string;
+}
+
+export interface ForumReplyRecord {
+  id: string;
+  post_id: string;
+  participant_id: string;
+  nickname: string;
+  content: string;
+  created_at: string;
+}
+
 const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? "";
 const supabasePublishableKey =
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() ||

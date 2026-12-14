@@ -18,6 +18,8 @@ export interface Translations {
     brandTop: string;
     brandBottom: string;
     links: Array<{ href: string; label: string }>;
+    home: string;
+    forum: string;
     admin: string;
     profile: string;
     submitProject: string;
@@ -307,6 +309,52 @@ export interface Translations {
   modal: {
     closeAria: string;
   };
+  forum: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    backToHome: string;
+    newPostButton: string;
+    refreshButton: string;
+    needAuthTitle: string;
+    needAuthText: string;
+    authButton: string;
+    filterTopicLabel: string;
+    filterLangLabel: string;
+    allTopics: string;
+    allLangs: string;
+    topics: {
+      fikir: string;
+      styling: string;
+      ai: string;
+      satranc: string;
+      hata: string;
+      vitrin: string;
+      diger: string;
+    };
+    createTitle: string;
+    postLangLabel: string;
+    postLangTr: string;
+    postLangEn: string;
+    topicLabel: string;
+    titleLabel: string;
+    titlePlaceholder: string;
+    contentLabel: string;
+    contentPlaceholder: string;
+    submitPost: string;
+    submittingPost: string;
+    cancelPost: string;
+    titleError: string;
+    contentError: string;
+    emptyPosts: string;
+    repliesCount: (n: number) => string;
+    replyPlaceholder: string;
+    sendReply: string;
+    sendingReply: string;
+    noRepliesYet: string;
+    deletePost: string;
+    confirmDeletePost: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Lang, Translations> = {
@@ -326,6 +374,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         { href: "#profil", label: "Profil & PDF" },
         { href: "#sss", label: "SSS" },
       ],
+      home: "Ana Sayfa",
+      forum: "Forum",
       admin: "Yönetici",
       profile: "Profil & Sertifika",
       submitProject: "Proje Yükle",
@@ -723,6 +773,54 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     modal: {
       closeAria: "Pencereyi kapat",
     },
+    forum: {
+      eyebrow: "TOPLULUK FORUMU",
+      title: "Yarışma Forumu & Tartışma Alanı",
+      subtitle:
+        "Fikirlerini paylaş, styling/CSS ipuçlarını tartış, AI prompt stratejilerini incele ve diğer yarışmacılarla yardımlaş.",
+      backToHome: "Yarışma Ana Sayfasına Dön",
+      newPostButton: "Yeni Konu Aç",
+      refreshButton: "Yenile",
+      needAuthTitle: "Konu Açmak veya Yanıt Yazmak İçin Giriş Yap",
+      needAuthText:
+        "Forumda paylaşım yapmak ve diğer yarışmacıların konularına yanıt yazmak için yarışma hesabınla giriş yapmalısın.",
+      authButton: "Giriş Yap / Kayıt Ol",
+      filterTopicLabel: "Konu",
+      filterLangLabel: "Dil",
+      allTopics: "Tümü",
+      allLangs: "Tüm Diller",
+      topics: {
+        fikir: "Fikir",
+        styling: "Styling",
+        ai: "AI",
+        satranc: "Satranç Kuralları",
+        hata: "Hata & Yardım",
+        vitrin: "Proje Paylaşımı",
+        diger: "Diğer",
+      },
+      createTitle: "Yeni Forum Gönderisi Oluştur",
+      postLangLabel: "Gönderi Dili",
+      postLangTr: "Türkçe (TR)",
+      postLangEn: "English (EN)",
+      topicLabel: "Konu Kategorisi",
+      titleLabel: "Başlık",
+      titlePlaceholder: "Örn: Satranç tahtası için responsive CSS prompt önerisi",
+      contentLabel: "İçerik",
+      contentPlaceholder: "Düşüncelerini, kullandığın prompt tekniğini veya sorunu detaylıca yaz...",
+      submitPost: "Gönderiyi Yayınla",
+      submittingPost: "Yayınlanıyor...",
+      cancelPost: "İptal",
+      titleError: "Başlık 3 ile 120 karakter arasında olmalıdır.",
+      contentError: "İçerik en az 10 karakter olmalıdır.",
+      emptyPosts: "Bu filtreye uygun forum gönderisi bulunamadı. İlk konuyu sen aç!",
+      repliesCount: (n) => `${n} yanıt`,
+      replyPlaceholder: "Yanıtını buraya yaz...",
+      sendReply: "Yanıtla",
+      sendingReply: "Gönderiliyor...",
+      noRepliesYet: "Henüz yanıt yok. İlk yanıtı sen yaz.",
+      deletePost: "Sil",
+      confirmDeletePost: "Bu forum gönderisini silmek istediğine emin misin?",
+    },
   },
   en: {
     meta: {
@@ -740,6 +838,8 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
         { href: "#profil", label: "Profile & PDF" },
         { href: "#sss", label: "FAQ" },
       ],
+      home: "Home",
+      forum: "Forum",
       admin: "Admin",
       profile: "Profile & Certificate",
       submitProject: "Submit Project",
@@ -1136,6 +1236,54 @@ export const TRANSLATIONS: Record<Lang, Translations> = {
     },
     modal: {
       closeAria: "Close modal",
+    },
+    forum: {
+      eyebrow: "COMMUNITY FORUM",
+      title: "Competition Forum & Discussion Board",
+      subtitle:
+        "Share ideas, discuss CSS/styling tips, compare AI prompt strategies, and collaborate with other participants.",
+      backToHome: "Back to Competition Home",
+      newPostButton: "New Post",
+      refreshButton: "Refresh",
+      needAuthTitle: "Log In to Post or Reply",
+      needAuthText:
+        "Sign in with your competition account to create new topics and reply to other participants.",
+      authButton: "Log In / Register",
+      filterTopicLabel: "Topic",
+      filterLangLabel: "Language",
+      allTopics: "All",
+      allLangs: "All Languages",
+      topics: {
+        fikir: "Idea",
+        styling: "Styling",
+        ai: "AI",
+        satranc: "Chess Rules",
+        hata: "Bug & Help",
+        vitrin: "Showcase",
+        diger: "Other",
+      },
+      createTitle: "Create New Forum Post",
+      postLangLabel: "Post Language",
+      postLangTr: "Türkçe (TR)",
+      postLangEn: "English (EN)",
+      topicLabel: "Topic Category",
+      titleLabel: "Title",
+      titlePlaceholder: "e.g. Responsive CSS prompt tip for chessboard layout",
+      contentLabel: "Content",
+      contentPlaceholder: "Write your idea, prompt technique, or question in detail...",
+      submitPost: "Publish Post",
+      submittingPost: "Publishing...",
+      cancelPost: "Cancel",
+      titleError: "Title must be between 3 and 120 characters.",
+      contentError: "Content must be at least 10 characters.",
+      emptyPosts: "No forum posts match this filter. Be the first to start a topic!",
+      repliesCount: (n) => `${n} ${n === 1 ? "reply" : "replies"}`,
+      replyPlaceholder: "Write your reply here...",
+      sendReply: "Reply",
+      sendingReply: "Sending...",
+      noRepliesYet: "No replies yet. Be the first to reply.",
+      deletePost: "Delete",
+      confirmDeletePost: "Are you sure you want to delete this forum post?",
     },
   },
 };

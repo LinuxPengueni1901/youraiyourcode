@@ -42,6 +42,7 @@ import {
   X,
 } from "lucide-react";
 import { AdminPanelModal } from "./components/AdminPanel";
+import { ForumPage } from "./components/ForumPage";
 import { AI_BOT_OPTIONS, TRANSLATIONS, type Lang, type Translations } from "./lib/i18n";
 import {
   createCertificatePdfBlobUrl,
@@ -463,6 +464,9 @@ function Navbar({
   onLogout,
   onGoToProfile,
   onGoToSubmit,
+  currentPage,
+  onNavigateHome,
+  onGoToForum,
 }: {
   lang: Lang;
   onLangChange: (next: Lang) => void;
@@ -476,6 +480,9 @@ function Navbar({
   onLogout: () => void;
   onGoToProfile: () => void;
   onGoToSubmit: () => void;
+  currentPage: "home" | "forum";
+  onNavigateHome: (hashHref?: string) => void;
+  onGoToForum: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -491,7 +498,16 @@ function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0E17]/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="#top" className="flex items-center gap-3">
+        <a
+          href="#top"
+          onClick={(e) => {
+            if (currentPage === "forum") {
+              e.preventDefault();
+              onNavigateHome("#top");
+            }
+          }}
+          className="flex items-center gap-3"
+        >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00F0FF]/30 bg-[#00F0FF]/10 text-[#00F0FF] shadow-[0_0_20px_rgba(0,240,255,0.2)]">
             <BrainCircuit className="h-5 w-5" aria-hidden="true" />
           </span>
@@ -505,11 +521,28 @@ function Navbar({
             <a
               key={link.href}
               href={link.href}
+              onClick={(e) => {
+                if (currentPage === "forum") {
+                  e.preventDefault();
+                  onNavigateHome(link.href);
+                }
+              }}
               className="text-sm text-slate-300 transition-all duration-300 hover:text-[#00F0FF]"
             >
               {link.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={onGoToForum}
+            className={`text-sm font-medium transition-all duration-300 cursor-pointer ${
+              currentPage === "forum"
+                ? "text-[#00F0FF]"
+                : "text-slate-300 hover:text-[#00F0FF]"
+            }`}
+          >
+            Forum
+          </button>
         </nav>
         <div className="hidden items-center gap-2.5 lg:flex">
           <LanguageSwitcher lang={lang} onChange={onLangChange} />
@@ -603,12 +636,30 @@ function Navbar({
               <a
                 key={link.href}
                 href={link.href}
-                onClick={onCloseMobile}
+                onClick={(e) => {
+                  onCloseMobile();
+                  if (currentPage === "forum") {
+                    e.preventDefault();
+                    onNavigateHome(link.href);
+                  }
+                }}
                 className="rounded-xl px-2 py-2 text-sm text-slate-200 hover:bg-white/5"
               >
                 {link.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile();
+                onGoToForum();
+              }}
+              className={`rounded-xl px-2 py-2 text-left text-sm font-medium hover:bg-white/5 cursor-pointer ${
+                currentPage === "forum" ? "text-[#00F0FF]" : "text-slate-200"
+              }`}
+            >
+              Forum
+            </button>
           </nav>
           <div className="mt-4 space-y-2">
             <button type="button" className={`${ghostButtonClass} w-full`} onClick={onOpenAdmin}>
@@ -2093,6 +2144,29 @@ export default function App() {
   const [lang, setLang] = useState<Lang>("tr");
   const t = useMemo(() => TRANSLATIONS[lang], [lang]);
 
+  const [currentPage, setCurrentPage] = useState<"home" | "forum">(() =>
+    window.location.hash === "#/forum" ? "forum" : "home"
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setCurrentPage(window.location.hash === "#/forum" ? "forum" : "home");
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  const navigateTo = useCallback((page: "home" | "forum", scrollTargetId?: string) => {
+    window.location.hash = page === "forum" ? "#/forum" : "";
+    setCurrentPage(page);
+    setMobileOpen(false);
+    if (scrollTargetId) {
+      setTimeout(() => scrollToId(scrollTargetId), 50);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
   const [participantCount, setParticipantCount] = useState<number>(0);
   const [submissionCount, setSubmissionCount] = useState<number>(0);
   const [leaderboardSubmissions, setLeaderboardSubmissions] = useState<SubmissionRecord[]>([]);
@@ -2483,60 +2557,70 @@ export default function App() {
             setCurrentSubmission(null);
             setMobileOpen(false);
           }}
-          onGoToProfile={() => {
-            setMobileOpen(false);
-            scrollToId("profil");
-          }}
-          onGoToSubmit={() => {
-            setMobileOpen(false);
-            scrollToId("panel");
-          }}
+          onGoToProfile={() => navigateTo("home", "profil")}
+          onGoToSubmit={() => navigateTo("home", "panel")}
+          currentPage={currentPage}
+          onNavigateHome={(hashHref) =>
+            navigateTo("home", hashHref ? hashHref.replace("#", "") : undefined)
+          }
+          onGoToForum={() => navigateTo("forum")}
         />
         {!isSupabaseConfigured ? (
           <p className="bg-amber-400/15 px-4 py-2 text-center text-xs text-amber-100 sm:text-sm" role="status">
             {t.errors.supabaseNotConfigured}
           </p>
         ) : null}
-        <main>
-          <Hero
-            t={t.hero}
-            participantCount={participantCount}
-            submissionCount={submissionCount}
-            joined={Boolean(currentUser)}
-            timeLeft={timeLeft}
-            onJoin={join}
-          />
-          <TopicAndRules topicT={t.topic} rulesT={t.rules} />
-          <LeaderboardSection
-            t={t.leaderboard}
-            submissions={leaderboardSubmissions}
-            onRefresh={refreshCounts}
-            onInspect={(sub) => setInspectedSubmission(sub)}
-          />
-          <Timeline t={t.timeline} />
-          <MemberProfileAndCertificate
-            lang={lang}
-            t={t.profile}
-            user={currentUser}
-            submission={currentSubmission}
-            onRequireAuth={openAuth}
-            onRefresh={async () => {
-              if (currentUser) await loadUserSession(currentUser.id);
-            }}
-            onViewPdf={(url) => setPdfModalUrl(url)}
-          />
-          <ProjectSubmission
-            lang={lang}
-            t={t.submission}
-            errDict={t.errors}
-            user={currentUser}
-            submission={currentSubmission}
-            deadlineExpired={timeLeft.expired}
-            onRequireAuth={openAuth}
-            onSubmitProject={handleSubmitProject}
-          />
-          <FAQ t={t.faq} />
-        </main>
+        {currentPage === "forum" ? (
+          <main>
+            <ForumPage
+              participant={currentUser}
+              uiLang={lang}
+              onBackHome={() => navigateTo("home")}
+              onRequireAuth={openAuth}
+            />
+          </main>
+        ) : (
+          <main>
+            <Hero
+              t={t.hero}
+              participantCount={participantCount}
+              submissionCount={submissionCount}
+              joined={Boolean(currentUser)}
+              timeLeft={timeLeft}
+              onJoin={join}
+            />
+            <TopicAndRules topicT={t.topic} rulesT={t.rules} />
+            <LeaderboardSection
+              t={t.leaderboard}
+              submissions={leaderboardSubmissions}
+              onRefresh={refreshCounts}
+              onInspect={(sub) => setInspectedSubmission(sub)}
+            />
+            <Timeline t={t.timeline} />
+            <MemberProfileAndCertificate
+              lang={lang}
+              t={t.profile}
+              user={currentUser}
+              submission={currentSubmission}
+              onRequireAuth={openAuth}
+              onRefresh={async () => {
+                if (currentUser) await loadUserSession(currentUser.id);
+              }}
+              onViewPdf={(url) => setPdfModalUrl(url)}
+            />
+            <ProjectSubmission
+              lang={lang}
+              t={t.submission}
+              errDict={t.errors}
+              user={currentUser}
+              submission={currentSubmission}
+              deadlineExpired={timeLeft.expired}
+              onRequireAuth={openAuth}
+              onSubmitProject={handleSubmitProject}
+            />
+            <FAQ t={t.faq} />
+          </main>
+        )}
         <Footer t={t.footer} adminLabel={t.admin.buttonLabel} onOpenAdmin={openAdmin} />
 
         <AuthModal
